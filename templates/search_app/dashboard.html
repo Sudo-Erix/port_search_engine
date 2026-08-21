@@ -1,0 +1,704 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سامانه مدیریت اسناد پایانه بندری | Terminal DMS</title>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+<style>
+  :root{
+    --navy: #001f3f;
+    --navy-light: #003366;
+    --teal: #008080;
+    --teal-light: #00b3b3;
+    --orange: #ff5e14;
+    --sand: #f2e9d8;
+    --sand-dark: #e4d7ba;
+  }
+
+  * { font-family: 'Vazirmatn', sans-serif; }
+
+  html, body{
+    background-color: var(--sand);
+    overflow-x: hidden;
+  }
+
+  /* ===== Scrollbar ===== */
+  ::-webkit-scrollbar{ width: 10px; }
+  ::-webkit-scrollbar-track{ background: var(--sand-dark); }
+  ::-webkit-scrollbar-thumb{ background: var(--teal); border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover{ background: var(--orange); }
+
+  /* ===== Header ===== */
+  .header-gradient{
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 60%, #004d66 100%);
+    box-shadow: 0 4px 20px rgba(0,31,63,0.4);
+  }
+
+  .logo-ring{
+    border: 2px solid var(--teal-light);
+    box-shadow: 0 0 15px rgba(0,179,179,0.6), inset 0 0 10px rgba(0,179,179,0.3);
+  }
+
+  .nav-link{
+    position: relative;
+    color: #d8e6ec;
+    transition: color .3s ease;
+  }
+  .nav-link::after{
+    content:'';
+    position: absolute;
+    right: 0; bottom: -4px;
+    width: 0%; height: 2px;
+    background: var(--orange);
+    transition: width .3s ease;
+  }
+  .nav-link:hover{ color: #fff; }
+  .nav-link:hover::after{ width: 100%; }
+
+  /* ===== Industrial Panel Card ===== */
+  .panel-card{
+    background: linear-gradient(160deg, #ffffff 0%, #fbf7ee 100%);
+    border: 1px solid rgba(0,31,63,0.08);
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(0,31,63,0.08), 0 1px 0 rgba(255,255,255,0.6) inset;
+    position: relative;
+    overflow: hidden;
+  }
+  .panel-card::before{
+    content:'';
+    position:absolute; top:0; right:0; left:0;
+    height: 5px;
+    background: linear-gradient(90deg, var(--navy), var(--teal), var(--orange));
+  }
+
+  /* ===== Rivets/Industrial dots decoration ===== */
+  .rivet{
+    width: 8px; height: 8px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #cfd8dc, #78909c);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.4);
+  }
+
+  /* ===== Maritime Input ===== */
+  .maritime-input{
+    width: 100%;
+    background-color: #f7f4ec;
+    border: 2px solid #c9c0a8;
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    color: var(--navy);
+    font-weight: 500;
+    transition: all .25s ease;
+    box-shadow: inset 0 2px 4px rgba(0,31,63,0.06);
+  }
+  .maritime-input::placeholder{ color: #9c9280; }
+  .maritime-input:focus{
+    outline: none;
+    border-color: var(--teal);
+    background-color: #ffffff;
+    box-shadow: 0 0 0 4px rgba(0,128,128,0.15), inset 0 2px 4px rgba(0,31,63,0.06);
+  }
+  .maritime-input[type="file"]{
+    cursor: pointer;
+    padding: 0.6rem 1rem;
+  }
+  .maritime-input[type="file"]::file-selector-button{
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    margin-left: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .3s ease;
+  }
+  .maritime-input[type="file"]::file-selector-button:hover{
+    background: var(--teal);
+  }
+
+  .maritime-label{
+    display:flex; align-items:center; gap:.4rem;
+    color: var(--navy);
+    font-weight: 700;
+    font-size: .9rem;
+    margin-bottom: .5rem;
+    letter-spacing: .2px;
+  }
+
+  /* ===== Safety Orange Button ===== */
+  .btn-safety{
+    background: linear-gradient(135deg, var(--orange), #e04e00);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: .3px;
+    border: none;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(255,94,20,0.4);
+    transition: transform .15s ease, box-shadow .3s ease;
+  }
+  .btn-safety:hover{
+    box-shadow: 0 8px 24px rgba(255,94,20,0.55);
+    transform: translateY(-2px);
+  }
+  .btn-safety:active{
+    transform: translateY(1px) scale(0.97);
+    box-shadow: 0 3px 10px rgba(255,94,20,0.4);
+  }
+  .btn-safety .ripple{
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.5);
+    transform: scale(0);
+    animation: ripple-anim .6s linear;
+    pointer-events: none;
+  }
+  @keyframes ripple-anim{
+    to{ transform: scale(4); opacity: 0; }
+  }
+
+  /* Hazard stripes */
+  .hazard-stripes{
+    background-image: repeating-linear-gradient(45deg, var(--orange), var(--orange) 12px, #1a1a1a 12px, #1a1a1a 24px);
+    height: 6px;
+    border-radius: 4px;
+    opacity: .85;
+  }
+
+  /* ===== Document Card ===== */
+  .doc-card{
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid #e6ddc7;
+    box-shadow: 0 6px 16px rgba(0,31,63,0.06);
+    transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease, border-color .3s ease;
+  }
+  .doc-card:hover{
+    transform: translateY(-8px) scale(1.015);
+    box-shadow: 0 20px 40px rgba(0,31,63,0.18);
+    border-color: var(--teal-light);
+  }
+
+  .pdf-icon-wrap{
+    background: linear-gradient(135deg, #ffece0, #ffd7bd);
+    border-radius: 14px;
+  }
+
+  /* Status Badges */
+  .badge-completed{
+    background: rgba(0,128,128,0.12);
+    color: var(--teal);
+    border: 1px solid var(--teal);
+    font-weight: 700;
+  }
+  .badge-completed .dot{ background: var(--teal); }
+
+  .badge-processing{
+    background: rgba(255,94,20,0.12);
+    color: var(--orange);
+    border: 1px solid var(--orange);
+    font-weight: 700;
+    animation: blink-badge 1.4s ease-in-out infinite;
+  }
+  .badge-processing .dot{ background: var(--orange); animation: blink-dot 1.4s ease-in-out infinite; }
+
+  .badge-failed{
+    background: rgba(220,38,38,0.1);
+    color: #dc2626;
+    border: 1px solid #dc2626;
+    font-weight: 700;
+  }
+  .badge-failed .dot{ background: #dc2626; }
+
+  @keyframes blink-badge{
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(255,94,20,0.4); }
+    50% { opacity: .75; box-shadow: 0 0 0 6px rgba(255,94,20,0); }
+  }
+  @keyframes blink-dot{
+    0%, 100% { opacity: 1; }
+    50% { opacity: .3; }
+  }
+
+  .dot{ width: 8px; height: 8px; border-radius: 50%; display:inline-block; }
+
+  /* ===== Toast Messages ===== */
+  #toast-container{
+    position: fixed;
+    top: 90px;
+    left: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 380px;
+    width: 90%;
+  }
+  .toast-msg{
+    display:flex;
+    align-items:flex-start;
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    color: #fff;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    animation: toast-in .4s ease forwards, toast-out .4s ease forwards 4.6s;
+    border-right: 5px solid rgba(255,255,255,0.5);
+  }
+  .toast-success{ background: linear-gradient(135deg, #00695c, var(--teal)); }
+  .toast-error{ background: linear-gradient(135deg, #b71c1c, #e53935); }
+  .toast-warning{ background: linear-gradient(135deg, #e65100, var(--orange)); }
+  .toast-info{ background: linear-gradient(135deg, var(--navy), var(--navy-light)); }
+
+  @keyframes toast-in{
+    from{ opacity:0; transform: translateX(-40px); }
+    to{ opacity:1; transform: translateX(0); }
+  }
+  @keyframes toast-out{
+    from{ opacity:1; transform: translateX(0); }
+    to{ opacity:0; transform: translateX(-40px); }
+  }
+
+  /* ===== Loading Overlay ===== */
+  #loading-overlay{
+    position: fixed; inset: 0;
+    background: rgba(0,31,63,0.85);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    z-index: 10000;
+    gap: 1.5rem;
+  }
+  #loading-overlay.active{ display: flex; }
+
+  .propeller-wrap{
+    width: 110px; height: 110px;
+    position: relative;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .propeller{
+    animation: spin-propeller 1s linear infinite;
+    transform-origin: center;
+  }
+  @keyframes spin-propeller{
+    from{ transform: rotate(0deg); }
+    to{ transform: rotate(360deg); }
+  }
+  .propeller-ring{
+    position: absolute;
+    inset: 0;
+    border: 3px dashed var(--teal-light);
+    border-radius: 50%;
+    animation: spin-propeller 4s linear infinite reverse;
+  }
+
+  .loading-text{
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: .5px;
+    text-align: center;
+  }
+  .loading-subtext{
+    color: #b0c4d0;
+    font-size: .85rem;
+  }
+
+  .loading-dots span{
+    animation: dots-blink 1.4s infinite;
+    opacity: 0;
+  }
+  .loading-dots span:nth-child(2){ animation-delay: .2s; }
+  .loading-dots span:nth-child(3){ animation-delay: .4s; }
+  @keyframes dots-blink{
+    0%, 100%{ opacity: 0; }
+    50%{ opacity: 1; }
+  }
+
+  /* ===== Wave Animation Background ===== */
+  .wave-wrap{
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 160px;
+    overflow: hidden;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .wave-wrap svg{
+    position: absolute;
+    bottom: 0;
+    width: 200%;
+    height: 100%;
+  }
+  .wave1{
+    animation: wave-move 14s linear infinite;
+    opacity: 0.5;
+  }
+  .wave2{
+    animation: wave-move 9s linear infinite reverse;
+    opacity: 0.35;
+  }
+  .wave3{
+    animation: wave-move 20s linear infinite;
+    opacity: 0.8;
+  }
+  @keyframes wave-move{
+    0%{ transform: translateX(0); }
+    100%{ transform: translateX(-50%); }
+  }
+
+  main, header, footer{ position: relative; z-index: 1; }
+
+  /* Fade utility for empty state */
+  .empty-state-icon{
+    animation: float-y 3s ease-in-out infinite;
+  }
+  @keyframes float-y{
+    0%, 100%{ transform: translateY(0); }
+    50%{ transform: translateY(-10px); }
+  }
+
+  /* Section divider */
+  .section-title{
+    display:flex; align-items:center; gap:.75rem;
+    color: var(--navy);
+  }
+  .section-title .bar{
+    width: 6px; height: 28px;
+    background: linear-gradient(180deg, var(--orange), var(--teal));
+    border-radius: 4px;
+  }
+</style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+
+<div id="toast-container">
+  {% if messages %}
+    {% for message in messages %}
+      <div class="toast-msg
+        {% if message.tags == 'success' %}toast-success
+        {% elif message.tags == 'error' or message.tags == 'danger' %}toast-error
+        {% elif message.tags == 'warning' %}toast-warning
+        {% else %}toast-info{% endif %}">
+        <div class="mt-1 shrink-0">
+          {% if message.tags == 'success' %}
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          {% elif message.tags == 'error' or message.tags == 'danger' %}
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          {% elif message.tags == 'warning' %}
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+          {% else %}
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          {% endif %}
+        </div>
+        <div class="flex-1 text-sm leading-6">{{ message }}</div>
+        <button onclick="this.parentElement.remove()" class="text-white/80 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+    {% endfor %}
+  {% endif %}
+</div>
+
+
+<div id="loading-overlay">
+  <div class="propeller-wrap">
+    <div class="propeller-ring"></div>
+    <svg class="propeller" width="70" height="70" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="6" fill="#ff5e14"/>
+      <g fill="#00b3b3">
+        <ellipse cx="50" cy="20" rx="9" ry="22"/>
+        <ellipse cx="50" cy="80" rx="9" ry="22"/>
+        <ellipse cx="20" cy="50" rx="22" ry="9"/>
+        <ellipse cx="80" cy="50" rx="22" ry="9"/>
+      </g>
+      <circle cx="50" cy="50" r="10" fill="#001f3f"/>
+    </svg>
+  </div>
+  <div class="loading-text">
+    در حال پردازش سند در سرور
+    <span class="loading-dots"><span>.</span><span>.</span><span>.</span></span>
+  </div>
+  <div class="loading-subtext">لطفاً منتظر بمانید، فایل شما در حال استخراج و آنالیز است</div>
+</div>
+
+
+<header class="header-gradient sticky top-0 z-50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-20">
+
+
+      <div class="flex items-center gap-3">
+        <div class="logo-ring w-12 h-12 rounded-full flex items-center justify-center bg-navy" style="background:var(--navy);">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v6m0 0l3-1.5M12 8L9 6.5M12 8v3m-7 9c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0M4 15l1.5-6h13L20 15M6 15h12"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <h1 class="text-white font-extrabold text-lg sm:text-xl tracking-wide">سامانه اسناد پایانه بندری</h1>
+          <p class="text-teal-200 text-[11px] sm:text-xs" style="color:#8fd6d6;">Port Terminal Document Intelligence System</p>
+        </div>
+      </div>
+
+
+      <nav class="hidden md:flex items-center gap-8 text-sm font-semibold">
+        <a href="/search" class="nav-link">جستجو</a>
+        <a href="#upload-section" class="nav-link">آپلود سند</a>
+        <a href="#documents-section" class="nav-link">آرشیو اسناد</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full" style="background:rgba(0,179,179,0.15); border:1px solid rgba(0,179,179,0.4);">
+          <span class="w-2 h-2 rounded-full bg-teal-300 animate-pulse"></span>
+          <span class="text-teal-100 text-xs font-bold">سرور آنلاین</span>
+        </div>
+        <button class="md:hidden text-white" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="hidden md:hidden pb-4 flex flex-col gap-3 text-sm font-semibold">
+      <a href="#" class="nav-link">داشبورد</a>
+      <a href="#upload-section" class="nav-link">آپلود سند</a>
+      <a href="#documents-section" class="nav-link">آرشیو اسناد</a>
+      <a href="#" class="nav-link">گزارشات</a>
+      <a href="#" class="nav-link">پشتیبانی</a>
+    </div>
+  </div>
+  <div class="hazard-stripes"></div>
+</header>
+
+
+<main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-14">
+
+
+  <section data-aos="fade-down" data-aos-duration="700" class="panel-card p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+    <div>
+      <h2 class="text-2xl sm:text-3xl font-black" style="color:var(--navy);">پنل کنترل مرکزی اسناد صنعتی</h2>
+      <p class="text-gray-500 mt-2 text-sm sm:text-base">مدیریت، آپلود و پردازش هوشمند اسناد PDF مرتبط با عملیات پایانه‌های کانتینری و بندری</p>
+    </div>
+    <div class="flex gap-3">
+      <div class="rivet"></div><div class="rivet"></div><div class="rivet"></div>
+    </div>
+  </section>
+  {% include 'search_app/search_bar_snippet.html' %}
+
+
+  <section id="upload-section" data-aos="fade-up" data-aos-duration="800">
+    <div class="section-title mb-6">
+      <span class="bar"></span>
+      <h2 class="text-xl sm:text-2xl font-extrabold">آپلود سند جدید</h2>
+    </div>
+
+    <div class="panel-card p-6 sm:p-10">
+      <form id="upload-form" method="post" enctype="multipart/form-data" action="{% url 'dashboard' %}">
+        {% csrf_token %}
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="maritime-label" for="{{ form.title.id_for_label }}">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h6"/></svg>
+              عنوان سند
+            </label>
+            {{ form.title }}
+            {% if form.title.errors %}
+              <p class="text-red-500 text-xs mt-1 font-semibold">{{ form.title.errors|striptags }}</p>
+            {% endif %}
+          </div>
+
+          <div>
+            <label class="maritime-label" for="{{ form.file.id_for_label }}">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9m0 0l-3.5 3.5M12 9l3.5 3.5M4.5 19.5h15A1.5 1.5 0 0021 18V6a1.5 1.5 0 00-1.5-1.5h-15A1.5 1.5 0 003 6v12a1.5 1.5 0 001.5 1.5z"/></svg>
+              فایل PDF سند
+            </label>
+            {{ form.file }}
+            {% if form.file.errors %}
+              <p class="text-red-500 text-xs mt-1 font-semibold">{{ form.file.errors|striptags }}</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="mt-4 rounded-xl border-2 border-dashed p-5 text-center text-xs sm:text-sm text-gray-500" style="border-color:#c9c0a8; background:#faf7ef;">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 mx-auto mb-2" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+          فقط فایل‌های PDF مجاز است — حداکثر حجم مجاز: ۵۰ مگابایت
+        </div>
+
+        <div class="mt-8 flex justify-end">
+          <button type="submit" id="submit-btn" class="btn-safety px-8 py-3.5 rounded-xl flex items-center gap-3 text-sm sm:text-base">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+            آپلود و پردازش سند
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+
+  <section id="documents-section" data-aos="fade-up" data-aos-duration="800">
+    <div class="section-title mb-6">
+      <span class="bar"></span>
+      <h2 class="text-xl sm:text-2xl font-extrabold">اسناد پردازش‌شده</h2>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {% for doc in documents %}
+      <div class="doc-card p-5 flex flex-col gap-4" data-aos="zoom-in" data-aos-delay="{{ forloop.counter0|add:'50' }}">
+        <div class="flex items-start justify-between">
+          <div class="pdf-icon-wrap w-14 h-14 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="#ff5e14" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 3h3m-7.5 6h13.5A2.25 2.25 0 0020.25 18.75V8.25L14.25 3H5.25A2.25 2.25 0 003 5.25v13.5A2.25 2.25 0 005.25 21z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.25 3v4.5A2.25 2.25 0 0016.5 9.75h4.5"/>
+            </svg>
+          </div>
+
+          {% if doc.status == 'COMPLETED' %}
+            <span class="badge-completed text-[11px] px-3 py-1 rounded-full flex items-center gap-1.5">
+              <span class="dot"></span> تکمیل شده
+            </span>
+          {% elif doc.status == 'PROCESSING' %}
+            <span class="badge-processing text-[11px] px-3 py-1 rounded-full flex items-center gap-1.5">
+              <span class="dot"></span> در حال پردازش
+            </span>
+          {% elif doc.status == 'FAILED' %}
+            <span class="badge-failed text-[11px] px-3 py-1 rounded-full flex items-center gap-1.5">
+              <span class="dot"></span> خطا در پردازش
+            </span>
+          {% else %}
+            <span class="badge-processing text-[11px] px-3 py-1 rounded-full flex items-center gap-1.5">
+              <span class="dot"></span> {{ doc.status }}
+            </span>
+          {% endif %}
+        </div>
+
+        <div>
+          <h3 class="font-extrabold text-base leading-6" style="color:var(--navy);" title="{{ doc.title }}">
+            {{ doc.title }}
+          </h3>
+        </div>
+
+        <div class="flex items-center justify-between text-xs text-gray-500 border-t pt-3" style="border-color:#eee2c6;">
+          <div class="flex items-center gap-1.5">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
+            {{ doc.uploaded_at|date:"Y/m/d" }}
+          </div>
+          <div class="flex items-center gap-1.5">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+            {{ doc.page_count }} صفحه
+          </div>
+        </div>
+
+        <a href="{% if doc.file %}{{ doc.file.url }}{% else %}#{% endif %}" target="_blank" class="mt-1 text-center text-xs font-bold py-2 rounded-lg transition" style="color:var(--navy); border:1.5px solid var(--navy);" onmouseover="this.style.background='var(--navy)';this.style.color='#fff';" onmouseout="this.style.background='transparent';this.style.color='var(--navy)';">
+          مشاهده و دانلود سند
+        </a>
+      </div>
+      {% empty %}
+      <div class="col-span-full flex flex-col items-center justify-center py-16 text-center text-gray-400 panel-card">
+        <svg class="empty-state-icon w-20 h-20 mb-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="1.3">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 3h3m-7.5 6h13.5A2.25 2.25 0 0020.25 18.75V8.25L14.25 3H5.25A2.25 2.25 0 003 5.25v13.5A2.25 2.25 0 005.25 21z"/>
+        </svg>
+        <p class="font-bold text-base" style="color:var(--navy);">هنوز هیچ سندی آپلود نشده است</p>
+        <p class="text-sm mt-1">اولین سند خود را از بخش بالا آپلود کنید</p>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+</main>
+
+
+<footer class="relative mt-10" style="background: var(--navy); z-index:1;">
+  <div class="max-w-7xl mx-auto px-6 py-8 flex flex-col md:flex-row items-center justify-between gap-3 text-xs sm:text-sm" style="color:#b0c4d0;">
+    <p>© {% now "Y" %} سامانه هوشمند مدیریت اسناد پایانه بندری. کلیه حقوق محفوظ است.</p>
+    <p>طراحی شده برای عملیات صنعتی و لجستیک دریایی</p>
+  </div>
+
+
+</footer>
+
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+  AOS.init({ once: true, easing: 'ease-out-cubic' });
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var titleField = document.getElementById('{{ form.title.id_for_label }}');
+    var fileField = document.getElementById('{{ form.file.id_for_label }}');
+    if (titleField) {
+      titleField.classList.add('maritime-input');
+      titleField.setAttribute('placeholder', 'مثال: مانیفست بارگیری کشتی MSC-2024');
+    }
+    if (fileField) {
+      fileField.classList.add('maritime-input');
+      fileField.setAttribute('accept', 'application/pdf');
+    }
+
+
+    document.querySelectorAll('.toast-msg').forEach(function (toast) {
+      setTimeout(function () {
+        toast.remove();
+      }, 5200);
+    });
+  });
+
+
+  document.querySelectorAll('.btn-safety').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      var circle = document.createElement('span');
+      var diameter = Math.max(btn.clientWidth, btn.clientHeight);
+      var radius = diameter / 2;
+      var rect = btn.getBoundingClientRect();
+      circle.style.width = circle.style.height = diameter + 'px';
+      circle.style.left = (e.clientX - rect.left - radius) + 'px';
+      circle.style.top = (e.clientY - rect.top - radius) + 'px';
+      circle.classList.add('ripple');
+      var oldRipple = btn.querySelector('.ripple');
+      if (oldRipple) oldRipple.remove();
+      btn.appendChild(circle);
+    });
+  });
+
+
+  var uploadForm = document.getElementById('upload-form');
+  if (uploadForm) {
+    uploadForm.addEventListener('submit', function (e) {
+      var fileInput = document.getElementById('{{ form.file.id_for_label }}');
+      if (fileInput && fileInput.files.length === 0) {
+        return;
+      }
+      document.getElementById('loading-overlay').classList.add('active');
+      var submitBtn = document.getElementById('submit-btn');
+      submitBtn.disabled = true;
+      submitBtn.style.opacity = '0.7';
+      submitBtn.style.cursor = 'not-allowed';
+    });
+  }
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const fileInput = document.getElementById('id_file');
+        const titleInput = document.getElementById('id_title');
+
+        if (fileInput && titleInput) {
+            fileInput.addEventListener('change', function(e) {
+                if (e.target.files && e.target.files.length > 0) {
+                    let fileName = e.target.files[0].name;
+                    fileName = fileName.replace(/\.[^/.]+$/, "");
+                    if (titleInput.value.trim() === "") {
+                        titleInput.value = fileName;
+                    }
+                }
+            });
+        }
+    });
+</script>
+
+</body>
+</html>

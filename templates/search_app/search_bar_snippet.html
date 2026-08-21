@@ -1,0 +1,249 @@
+
+<section class="pms-search-section" dir="rtl">
+  <div class="pms-search-glow"></div>
+
+  <div class="pms-search-wrapper">
+    <div class="pms-search-heading">
+      <span class="pms-search-badge">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 12 L12 5" stroke-linecap="round" />
+          <circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none" />
+        </svg>
+        جستجوی هوشمند در بایگانی اسناد بندری
+      </span>
+      <br>
+      <h2>کلمهٔ کلیدی را جستجو کنید و مستقیم به صفحهٔ دقیق آن در PDF بروید.</h2>
+    </div>
+
+    <form action="{% url 'search' %}" method="GET" class="pms-search-form" role="search" aria-label="جستجوی اسناد">
+      <div class="pms-search-icon-wrap">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M21 21l-4.35-4.35" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <input
+        type="text"
+        name="q"
+        class="pms-search-input"
+        placeholder="مثال: IDLE SPEED یا  CONTROL PANEL یا ..."
+        autocomplete="off"
+        required
+      />
+
+      <button type="submit" class="pms-search-btn">
+        <span>جستجو در اسناد</span>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M21 21l-4.35-4.35" stroke-linecap="round" />
+        </svg>
+      </button>
+    </form>
+
+    <div class="pms-search-tags">
+      <span>پرکاربرد:</span>
+      <a href="{% url 'search' %}?q=Engine">Engine</a>
+      <a href="{% url 'search' %}?q=Wheel spindle bearing">Wheel spindle bearing</a>
+      <a href="{% url 'search' %}?q=Technical data">Technical data</a>
+      <a href="{% url 'search' %}?q=Control system">Control system</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ============ نوار جستجوی داشبورد (Scoped با پیشوند pms-) ============ */
+  .pms-search-section {
+    position: relative;
+    overflow: hidden;
+    margin: 28px auto 34px;
+    max-width: 1180px;
+    padding: 38px 32px 30px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, #071b34 0%, #0d2b4e 55%, #123a68 100%);
+    border: 1px solid rgba(45, 212, 191, 0.25);
+    box-shadow: 0 20px 45px -20px rgba(2, 12, 27, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    font-family: "Vazirmatn", "IRANSans", "Tahoma", sans-serif;
+  }
+
+  .pms-search-glow {
+    position: absolute;
+    inset: -40% -10% auto -10%;
+    height: 220px;
+    background: radial-gradient(circle, rgba(20, 184, 166, 0.35), transparent 65%);
+    filter: blur(10px);
+    pointer-events: none;
+  }
+
+  .pms-search-wrapper {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 20px;
+  }
+
+  .pms-search-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    max-width: 640px;
+  }
+
+  .pms-search-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: rgba(20, 184, 166, 0.14);
+    border: 1px solid rgba(45, 212, 191, 0.4);
+    color: #5eead4;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .pms-search-heading h2 {
+    margin: 0;
+    color: #f1f5f9;
+    font-size: clamp(17px, 3vw, 19px);
+    font-weight: 500;
+  }
+
+  .pms-search-heading p {
+    margin: 0;
+    color: #94a8c4;
+    font-size: 14px;
+    line-height: 1.9;
+  }
+
+  .pms-search-form {
+    width: 100%;
+    max-width: 900px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1.5px solid rgba(148, 168, 196, 0.35);
+    border-radius: 999px;
+    padding: 7px 8px 7px 7px;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  }
+
+  .pms-search-form:focus-within {
+    border-color: #2dd4bf;
+    background: rgba(255, 255, 255, 0.07);
+    box-shadow: 0 0 0 5px rgba(20, 184, 166, 0.15), 0 0 30px rgba(20, 184, 166, 0.25);
+  }
+
+  .pms-search-icon-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    border-radius: 50%;
+    color: #2dd4bf;
+    background: rgba(20, 184, 166, 0.12);
+  }
+
+  .pms-search-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #f8fafc;
+    font-family: inherit;
+    font-size: 15.5px;
+    padding: 12px 6px;
+  }
+
+  .pms-search-input::placeholder {
+    color: #6b84a8;
+  }
+
+  .pms-search-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    border: none;
+    cursor: pointer;
+    padding: 13px 26px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    color: #05141f;
+    background: linear-gradient(90deg, #14b8a6, #f97316);
+    background-size: 200% 100%;
+    background-position: 0% 0%;
+    box-shadow: 0 10px 22px -8px rgba(249, 115, 22, 0.55);
+    transition: background-position 0.5s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .pms-search-btn:hover {
+    background-position: 100% 0%;
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 14px 30px -8px rgba(20, 184, 166, 0.55);
+  }
+
+  .pms-search-btn:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  .pms-search-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 13px;
+    color: #7c93b8;
+  }
+
+  .pms-search-tags a {
+    color: #cbd9ee;
+    text-decoration: none;
+    padding: 5px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 168, 196, 0.3);
+    transition: all 0.2s ease;
+  }
+
+  .pms-search-tags a:hover {
+    color: #05141f;
+    background: #2dd4bf;
+    border-color: #2dd4bf;
+  }
+
+  @media (max-width: 640px) {
+    .pms-search-section {
+      padding: 28px 18px 24px;
+      border-radius: 18px;
+    }
+    .pms-search-form {
+      flex-wrap: wrap;
+      border-radius: 22px;
+      padding: 10px;
+    }
+    .pms-search-input {
+      width: 100%;
+      order: 1;
+    }
+    .pms-search-icon-wrap {
+      order: 0;
+    }
+    .pms-search-btn {
+      order: 2;
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>
