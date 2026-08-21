@@ -21,7 +21,6 @@ class PageContent(models.Model):
     document = models.ForeignKey(PDFDocument, on_delete=models.CASCADE, related_name='pages')
     page_number = models.IntegerField()
     raw_text = models.TextField()
-    # فیلدهای جدید برای موتور جستجو
     preprocessed_tokens = models.JSONField(default=list, blank=True)
     page_norm = models.FloatField(default=0.0) # اندازه بردار صفحه |D|
 
@@ -34,7 +33,7 @@ class PageContent(models.Model):
 
 class Term(models.Model):
     word = models.CharField(max_length=100, unique=True, db_index=True)
-    idf = models.FloatField(default=0.0) # Inverse Document Frequency
+    idf = models.FloatField(default=0.0)
 
     def __str__(self):
         return self.word
@@ -42,9 +41,9 @@ class Term(models.Model):
 class Posting(models.Model):
     term = models.ForeignKey(Term, on_delete=models.CASCADE)
     page = models.ForeignKey(PageContent, on_delete=models.CASCADE)
-    tf = models.IntegerField(default=0) # Term Frequency
-    weight = models.FloatField(default=0.0) # W = TF * IDF
+    tf = models.IntegerField(default=0)
+    weight = models.FloatField(default=0.0)
 
     class Meta:
-        # جستجوی سریع روی ترکیبات واژه و صفحه
+
         indexes = [models.Index(fields=['term', 'page'])]

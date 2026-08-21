@@ -1,8 +1,16 @@
-import fitz  # PyMuPDF
+import fitz
 import threading
 from search_app.models import PDFDocument, PageContent
 from .indexer import index_page
 from .tfidf_calculator import calculate_tfidf_and_norms
+
+
+def process_uploaded_pdf(document_id):
+
+    thread = threading.Thread(target=_process_pdf_background, args=(document_id,))
+    thread.daemon = True
+    thread.start()
+    return True
 
 def _process_pdf_background(document_id):
 
@@ -12,7 +20,7 @@ def _process_pdf_background(document_id):
             document.document_code = f"f{document.id}"
 
         document.status = 'PROCESSING'
-        document.save()  # <--- حیاتی: ذخیره تغییرات قبل از شروع حلقه صفحات
+        document.save()
 
         pdf_file = fitz.open(document.file.path)
         total_pages = len(pdf_file)
@@ -45,9 +53,3 @@ def _process_pdf_background(document_id):
             pass
 
 
-def process_uploaded_pdf(document_id):
-
-    thread = threading.Thread(target=_process_pdf_background, args=(document_id,))
-    thread.daemon = True
-    thread.start()
-    return True

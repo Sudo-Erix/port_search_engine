@@ -43,28 +43,3 @@ def index_page(page_content_obj):
         term_obj, _ = Term.objects.get_or_create(word=word)
         Posting.objects.create(term=term_obj, page=page_content_obj, tf=count)
 
-
-def update_tfidf_weights():
-
-    total_pages = PageContent.objects.count()
-    if total_pages == 0: return
-
-    terms = Term.objects.all()
-    for term in terms:
-        df = Posting.objects.filter(term=term).count()
-        if df > 0:
-            term.idf = math.log(total_pages / df)
-            term.save()
-
-    pages = PageContent.objects.all()
-    for page in pages:
-        norm_sq = 0.0
-        postings = Posting.objects.filter(page=page).select_related('term')
-        for posting in postings:
-            weight = posting.tf * posting.term.idf
-            posting.weight = weight
-            posting.save()
-            norm_sq += weight ** 2
-
-        page.page_norm = math.sqrt(norm_sq)
-        page.save()
